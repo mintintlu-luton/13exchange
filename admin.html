@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>13 Exchange နှုန်းပြင်ရန်</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;600;800&family=Outfit:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#010818;--panel:#0b1729;--ink:#f5f7fa;--gold:#d9b97a;--gold2:#b08f55;--line:rgba(255,255,255,.08);--soft:#94a6bb;--bad:#ff8a80;--good:#9be7b0}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg)}
+body{color:var(--ink);font:16px/1.6 "Noto Sans Myanmar","Myanmar Text",system-ui,sans-serif;padding:20px max(4vw,16px) 40px;background:radial-gradient(120% 50% at 50% -10%,rgba(217,185,122,.10),transparent 60%),var(--bg)}
+.box{max-width:520px;margin:0 auto}
+h1{font-size:24px;margin:0 0 4px}
+.sub{margin:0 0 16px;color:var(--soft);font-size:15px}
+.card{background:linear-gradient(170deg,#102038,#0a1527);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:0 18px 40px -12px rgba(0,0,0,.7)}
+h2{font-size:18px;margin:0 0 4px;color:var(--gold)}
+.note{font-size:14px;color:var(--soft);margin:0 0 10px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:end;margin-bottom:8px}
+.row label,.lbl{display:block;font-size:13px;color:var(--soft);margin:0 0 2px}
+input{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.35);color:var(--ink);font:700 18px Outfit,system-ui,sans-serif;padding:8px 12px}
+input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input[readonly]{opacity:.6}
+.x{min-height:46px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--soft);font-size:20px;cursor:pointer}
+.add{min-height:40px;border:1px dashed var(--line);border-radius:12px;background:transparent;color:var(--soft);font:600 14px "Noto Sans Myanmar",sans-serif;padding:0 14px;cursor:pointer}
+.save{width:100%;min-height:54px;border:0;border-radius:999px;background:linear-gradient(135deg,#e8d3a4,#b8955a);color:#1a1408;font:800 17px "Noto Sans Myanmar",sans-serif;cursor:pointer;box-shadow:0 14px 30px -12px rgba(217,185,122,.45)}
+.save:disabled{opacity:.5}
+.msg{min-height:1.6em;margin:10px 4px 0;font-size:15px}
+.msg.bad{color:var(--bad)}.msg.good{color:var(--good)}
+details summary{cursor:pointer;color:var(--soft);font-size:15px}
+details .f{margin-top:10px}
+.f{margin-bottom:10px}
+.f input{font:600 15px system-ui,sans-serif}
+a{color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>နှုန်းပြင်ရန်</h1>
+  <p class="sub">ကျပ် ၁ သိန်း (100,000) အတွက် ဘတ် ဖြင့် ထည့်ပါ။ ပထမဆုံးအဆင့်က စံနှုန်းအဖြစ် customer page ထိပ်မှာ ပြပါမယ်။</p>
+
+  <div class="card">
+    <h2>ကျပ်ပေး ဘတ်ယူ</h2>
+    <p class="note">"ကစပြီး" = ကျပ် သိန်း အရေအတွက် (ဥပမာ 5 = ၅ သိန်းနှင့်အထက်)</p>
+    <div id="k2b"></div>
+    <button type="button" class="add" data-add="k2b">+ အဆင့်ထည့်မယ်</button>
+  </div>
+
+  <div class="card">
+    <h2>ဘတ်ပေး ကျပ်ယူ</h2>
+    <p class="note">"ကစပြီး" = ဘတ် အရေအတွက် (ဥပမာ 4000 = ဘတ် ၄၀၀၀ နှင့်အထက်)</p>
+    <div id="b2k"></div>
+    <button type="button" class="add" data-add="b2k">+ အဆင့်ထည့်မယ်</button>
+  </div>
+
+  <div class="card">
+    <div class="f"><label class="lbl" for="round">တွက်ထွက်လာတဲ့ ကျပ်ကို အပြည့်လုပ်မယ့်ပမာဏ (100 = ရာပြည့်)</label><input id="round" inputmode="numeric"></div>
+    <button type="button" class="save" id="save">သိမ်းမယ်</button>
+    <p class="msg" id="msg" role="status"></p>
+  </div>
+
+  <div class="card">
+    <details id="setup">
+      <summary>GitHub ချိတ်ဆက်မှု (ပထမဆုံးအကြိမ်တစ်ခါပဲ)</summary>
+      <div class="f"><label class="lbl" for="tok">GitHub token</label><input id="tok" type="password" autocomplete="off" placeholder="github_pat_..."></div>
+      <div class="f"><label class="lbl" for="owner">GitHub username</label><input id="owner" autocomplete="off"></div>
+      <div class="f"><label class="lbl" for="repo">Repository နာမည်</label><input id="repo" autocomplete="off"></div>
+      <div class="f"><label class="lbl" for="branch">Branch</label><input id="branch" autocomplete="off" value="main"></div>
+      <p class="note">Token ကို ဒီဖုန်းထဲမှာပဲ သိမ်းထားပါတယ်။ တခြားဘယ်သူ့ကိုမှ မပေးပါနဲ့။</p>
+    </details>
+  </div>
+  <p class="note" style="text-align:center"><a href="./">Customer page ကြည့်ရန်</a></p>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const store = {
+  get(k){ try { return localStorage.getItem("fx-admin-" + k) || ""; } catch(e) { return ""; } },
+  set(k, v){ try { localStorage.setItem("fx-admin-" + k, v); } catch(e) {} }
+};
+const LBL = { k2b: ["ကစပြီး (သိန်း)", "ဘတ် / ၁ သိန်း"], b2k: ["ကစပြီး (ဘတ်)", "ဘတ် / ၁ သိန်း"] };
+const say = (t, cls) => { $("msg").textContent = t; $("msg").className = "msg " + (cls || ""); };
+
+function rowHtml(kind, t, i){
+  return `<div class="row"><div><label>${LBL[kind][0]}</label><input inputmode="decimal" data-k="from" value="${t.from}" ${i === 0 ? "readonly" : ""}></div>` +
+    `<div><label>${LBL[kind][1]}</label><input inputmode="decimal" data-k="baht" value="${t.baht}"></div>` +
+    (i === 0 ? "<span></span>" : `<button type="button" class="x" data-del="${kind}" aria-label="ဖျက်မယ်">×</button>`) + "</div>";
+}
+function render(kind, list){ $(kind).innerHTML = list.map((t, i) => rowHtml(kind, t, i)).join(""); }
+function read(kind){
+  return [...$(kind).querySelectorAll(".row")].map(r => ({
+    from: parseFloat(r.querySelector('[data-k=from]').value),
+    baht: parseFloat(r.querySelector('[data-k=baht]').value)
+  }));
+}
+function check(list, name){
+  for (let i = 0; i < list.length; i++) {
+    const t = list[i];
+    if (!isFinite(t.from) || !isFinite(t.baht) || t.baht <= 0 || t.from < 0) return name + ": ဂဏန်းတွေ ပြည့်စုံအောင် ထည့်ပါ";
+    if (i > 0 && t.from <= list[i-1].from) return name + ": အဆင့်တွေကို အငယ်ကနေ အကြီး စီထည့်ပါ";
+  }
+  return "";
+}
+
+document.addEventListener("click", e => {
+  const add = e.target.closest("[data-add]"), del = e.target.closest("[data-del]");
+  if (add) { const k = add.dataset.add, l = read(k), last = l[l.length-1]; l.push({ from: (last.from || 0) + 1, baht: last.baht }); render(k, l); }
+  if (del) { const k = del.dataset.del, row = del.closest(".row"); row.remove(); }
+});
+
+// guess owner/repo from a GitHub Pages address like owner.github.io/repo/
+const host = location.hostname.match(/^([^.]+)\.github\.io$/);
+$("owner").value = store.get("owner") || (host ? host[1] : "");
+$("repo").value = store.get("repo") || (host ? (location.pathname.split("/")[1] || host[1] + ".github.io") : "");
+$("branch").value = store.get("branch") || "main";
+$("tok").value = store.get("tok");
+if (!$("tok").value) $("setup").open = true;
+["tok","owner","repo","branch"].forEach(k => $(k).addEventListener("change", () => store.set(k, $(k).value.trim())));
+
+// load current rates
+fetch("rates.json?t=" + Date.now(), { cache: "no-store" })
+  .then(r => { if (!r.ok) throw 0; return r.json(); })
+  .then(d => { render("k2b", d.k2b); render("b2k", d.b2k); $("round").value = d.round || 100; })
+  .catch(() => {
+    render("k2b", [{from:0,baht:635},{from:5,baht:638},{from:20,baht:640}]);
+    render("b2k", [{from:0,baht:660},{from:4000,baht:658},{from:15000,baht:655}]);
+    $("round").value = 100;
+    say("လက်ရှိနှုန်း ဖတ်မရပါ၊ နမူနာနှုန်း ပြထားပါတယ်", "bad");
+  });
+
+const b64 = s => btoa(unescape(encodeURIComponent(s)));
+function stamp(){
+  const d = new Date(), p = n => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + p(d.getMonth()+1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+}
+
+$("save").addEventListener("click", async () => {
+  const k2b = read("k2b"), b2k = read("b2k"), round = parseInt($("round").value, 10);
+  const err = check(k2b, "ကျပ်ပေး ဘတ်ယူ") || check(b2k, "ဘတ်ပေး ကျပ်ယူ") || (!(round > 0) ? "အပြည့်လုပ်မယ့်ပမာဏ ထည့်ပါ" : "");
+  if (err) return say(err, "bad");
+  const tok = $("tok").value.trim(), owner = $("owner").value.trim(), repo = $("repo").value.trim(), branch = $("branch").value.trim() || "main";
+  if (!tok || !owner || !repo) { $("setup").open = true; return say("GitHub ချိတ်ဆက်မှု အချက်အလက် ဖြည့်ပါ", "bad"); }
+  ["tok","owner","repo","branch"].forEach(k => store.set(k, $(k).value.trim()));
+  const data = { updated: stamp(), round, k2b, b2k };
+  const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/rates.json`;
+  const hdr = { Authorization: "Bearer " + tok, Accept: "application/vnd.github+json" };
+  $("save").disabled = true; say("သိမ်းနေပါတယ်...");
+  try {
+    let sha;
+    const g = await fetch(url + "?ref=" + encodeURIComponent(branch), { headers: hdr, cache: "no-store" });
+    if (g.ok) sha = (await g.json()).sha; else if (g.status !== 404) throw g.status;
+    const p = await fetch(url, { method: "PUT", headers: hdr, body: JSON.stringify({ message: "Update rates " + data.updated, content: b64(JSON.stringify(data, null, 2) + "\n"), branch, sha }) });
+    if (!p.ok) throw p.status;
+    say("သိမ်းပြီးပါပြီ ✓ customer page မှာ ၁-၂ မိနစ်အတွင်း ပြောင်းသွားပါမယ်", "good");
+  } catch (s) {
+    say(s === 401 || s === 403 ? "Token မှားနေတယ် ဒါမှမဟုတ် ခွင့်ပြုချက်မလုံလောက်ပါ" : s === 404 ? "Username / repository နာမည် မှားနေပါတယ်" : "သိမ်းမရပါ (" + s + ")၊ အင်တာနက် စစ်ပြီး ထပ်ကြိုးစားပါ", "bad");
+  } finally { $("save").disabled = false; }
+});
+}
+</script>
+</body>
+</html>
