@@ -42,6 +42,11 @@ details .f{margin-top:10px}
 .f{margin-bottom:10px}
 .f input{font:600 15px system-ui,sans-serif}
 a{color:var(--gold)}
+.share-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.sb{min-height:48px;border:1px solid rgba(217,185,122,.45);border-radius:14px;background:rgba(217,185,122,.08);color:var(--gold);font:700 15px "Noto Sans Myanmar",sans-serif;cursor:pointer}
+.sb:active{background:rgba(217,185,122,.18)}
+.sb.wide{grid-column:1/-1}
+.preview{white-space:pre-wrap;word-break:break-word;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px;padding:12px;font:14px/1.7 "Noto Sans Myanmar","Myanmar Text",system-ui,sans-serif;margin:0;max-height:360px;overflow:auto}
 </style>
 </head>
 <body>
@@ -67,6 +72,19 @@ a{color:var(--gold)}
     <div class="f"><label class="lbl" for="round">တွက်ထွက်လာတဲ့ ကျပ်ကို အပြည့်လုပ်မယ့်ပမာဏ (100 = ရာပြည့်)</label><input id="round" inputmode="numeric"></div>
     <button type="button" class="save" id="save">သိမ်းမယ်</button>
     <p class="msg" id="msg" role="status"></p>
+  </div>
+
+  <div class="card">
+    <h2>နှုန်း Share မယ်</h2>
+    <p class="note">အပေါ်က နှုန်းတွေနဲ့ အခုအချိန်ကို post ထဲ အလိုလို ထည့်ပေးပါတယ်။ (သိမ်းပြီးမှ share ပါ)</p>
+    <pre class="preview" id="preview"></pre>
+    <div class="share-btns">
+      <button type="button" class="sb" id="shTg">Telegram</button>
+      <button type="button" class="sb" id="shVb">Viber</button>
+      <button type="button" class="sb" id="shCp">Copy ကူးမယ်</button>
+      <button type="button" class="sb" id="shMore" hidden>တခြား app</button>
+    </div>
+    <p class="msg" id="shMsg" role="status"></p>
   </div>
 
   <div class="card">
@@ -131,11 +149,11 @@ if (!$("tok").value) $("setup").open = true;
 // load current rates
 fetch("rates.json?t=" + Date.now(), { cache: "no-store" })
   .then(r => { if (!r.ok) throw 0; return r.json(); })
-  .then(d => { render("k2b", d.k2b); render("b2k", d.b2k); $("round").value = d.round || 100; })
+  .then(d => { render("k2b", d.k2b); render("b2k", d.b2k); $("round").value = d.round || 100; refresh(); })
   .catch(() => {
     render("k2b", [{from:0,baht:635},{from:5,baht:638},{from:20,baht:640}]);
     render("b2k", [{from:0,baht:660},{from:4000,baht:658},{from:15000,baht:655}]);
-    $("round").value = 100;
+    $("round").value = 100; refresh();
     say("လက်ရှိနှုန်း ဖတ်မရပါ၊ နမူနာနှုန်း ပြထားပါတယ်", "bad");
   });
 
@@ -162,11 +180,84 @@ $("save").addEventListener("click", async () => {
     if (g.ok) sha = (await g.json()).sha; else if (g.status !== 404) throw g.status;
     const p = await fetch(url, { method: "PUT", headers: hdr, body: JSON.stringify({ message: "Update rates " + data.updated, content: b64(JSON.stringify(data, null, 2) + "\n"), branch, sha }) });
     if (!p.ok) throw p.status;
-    say("သိမ်းပြီးပါပြီ ✓ customer page မှာ ၁-၂ မိနစ်အတွင်း ပြောင်းသွားပါမယ်", "good");
+    say("သိမ်းပြီးပါပြီ ✓ customer page မှာ ၁-၂ မိနစ်အတွင်း ပြောင်းသွားပါမယ်။ အောက်က Share ခလုတ်နဲ့ post တင်လို့ရပါပြီ", "good"); refresh(); $("preview").scrollIntoView({ behavior: "smooth", block: "center" });
   } catch (s) {
     say(s === 401 || s === 403 ? "Token မှားနေတယ် ဒါမှမဟုတ် ခွင့်ပြုချက်မလုံလောက်ပါ" : s === 404 ? "Username / repository နာမည် မှားနေပါတယ်" : "သိမ်းမရပါ (" + s + ")၊ အင်တာနက် စစ်ပြီး ထပ်ကြိုးစားပါ", "bad");
   } finally { $("save").disabled = false; }
 });
+// ---- share post ----
+const MM = n => String(n).replace(/[0-9]/g, d => "၀၁၂၃၄၅၆၇၈၉"[d]);
+// exact labels from the owner's post template; other amounts get a generic label
+const K2B_LBL = { "u5": "ကျပ် ၅သိန်း အောက်     ", "a5": "ကျပ် ၅သိန်း အထက်     ", "a20": "ကျပ် ၂၀ သိန်း အထက်  " };
+const B2K_LBL = { "u3000": "ဘတ် ၃၀၀၀ အောက်     ", "a3000": "ဘတ် ၃၀၀၀  အထက်    " };
+function lines(list, unit, known, sep){
+  list = list.filter(t => isFinite(t.from) && isFinite(t.baht));
+  if (!list.length) return [];
+  if (list.length === 1) return [unit + " ပမာဏမရွေး" + "  " + sep + list[0].baht];
+  return list.map((t, i) => {
+    const under = i === 0, n = under ? list[1].from : t.from, key = (under ? "u" : "a") + n;
+    const lbl = known[key] || (unit === "ကျပ်" ? "ကျပ် " + MM(n) + (n >= 10 ? " " : "") + "သိန်း" : "ဘတ် " + MM(n)) + (under ? " အောက်" : " အထက်") + "   ";
+    return lbl + sep + t.baht;
+  });
+}
+function nowStr(){
+  const f = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Bangkok", day: "2-digit", month: "2-digit", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true });
+  const o = {}; f.formatToParts(new Date()).forEach(p => o[p.type] = p.value);
+  return `${o.day}/${o.month}/${o.year} (  ${parseInt(o.hour, 10)}:${o.minute} ${(o.dayPeriod || "").toLowerCase()} )`;
+}
+function postText(){
+  return [
+    nowStr(),
+    "————————————-",
+    "🇹🇭 THB / MMK",
+    "",
+    "ကျပ် to ဘတ် ( ကျပ်ပေး/ဘတ်ယူ)",
+    "==========",
+    "",
+    ...lines(read("k2b"), "ကျပ်", K2B_LBL, ":   "),
+    "",
+    "",
+    "ဘတ် to ကျပ် ( ဘတ်ပေး/ကျပ်ယူ )",
+    "==========",
+    "",
+    ...lines(read("b2k"), "ဘတ်", B2K_LBL, ":  "),
+    "",
+    "",
+    "အများစျေးသက်သက်ရှိပါတယ် CB မှမေးမြန်းနိုင်ပါတယ်ဗျာ။",
+    "",
+    "",
+    "💳 KBZ Pay • WavePay • KBZ Banking • Yoma Banking",
+    "",
+    "",
+    "Viber            : + 95 9699444117  ",
+    "Messanger  : https://m.me/luton.mtl",
+    "",
+    "",
+    "",
+    "📲 13 Exchange ငွေလဲတွက်စက်",
+    "",
+    "ဘတ် ↔ ကျပ် ဘယ်လောက်ရမလဲ သိချင်ရင် အောက်က link မှာ ကိုယ်တိုင် တွက်ကြည့်လို့ရပါတယ်။",
+    "",
+    "https://mintintlu-luton.github.io/13exchange"
+  ].join("\n");
+}
+const shSay = t => { $("shMsg").textContent = t; $("shMsg").className = "msg good"; };
+const refresh = () => { $("preview").textContent = postText(); };
+document.addEventListener("input", e => { if (e.target.closest("#k2b,#b2k")) refresh(); });
+document.addEventListener("click", e => { if (e.target.closest("[data-add],[data-del]")) refresh(); });
+setInterval(refresh, 30000);
+async function copyText(t){
+  try { await navigator.clipboard.writeText(t); return true; }
+  catch (e) {
+    const a = document.createElement("textarea"); a.value = t; a.style.position = "fixed"; a.style.opacity = "0";
+    document.body.appendChild(a); a.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (x) {} a.remove(); return ok;
+  }
+}
+$("shTg").addEventListener("click", () => { const t = postText(); refresh(); location.href = "https://t.me/share/url?url=" + encodeURIComponent(t); });
+$("shVb").addEventListener("click", async () => { const t = postText(); refresh(); await copyText(t); shSay("Copy လည်း ကူးထားပါတယ်။ Viber မှာ channel မတွေ့ရင် paste လုပ်ပါ။"); location.href = "viber://forward?text=" + encodeURIComponent(t); });
+$("shCp").addEventListener("click", async () => { const t = postText(); refresh(); shSay(await copyText(t) ? "Copy ကူးပြီးပါပြီ ✓ Viber / Telegram မှာ paste လုပ်ပါ" : "Copy မရပါ၊ အပေါ်က စာကို ဖိထားပြီး ကူးပါ"); });
+if (navigator.share) { $("shMore").hidden = false; $("shMore").addEventListener("click", () => { const t = postText(); refresh(); navigator.share({ text: t }).catch(() => {}); }); }
+else $("shCp").classList.add("wide");
 }
 </script>
 </body>
