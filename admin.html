@@ -139,8 +139,9 @@ document.addEventListener("click", e => {
 
 // guess owner/repo from a GitHub Pages address like owner.github.io/repo/
 const host = location.hostname.match(/^([^.]+)\.github\.io$/);
-$("owner").value = store.get("owner") || (host ? host[1] : "");
-$("repo").value = store.get("repo") || (host ? (location.pathname.split("/")[1] || host[1] + ".github.io") : "");
+// on the custom domain (13exchanges.com) fall back to the known owner/repo
+$("owner").value = store.get("owner") || (host ? host[1] : "mintintlu-luton");
+$("repo").value = store.get("repo") || (host ? (location.pathname.split("/")[1] || host[1] + ".github.io") : "13exchange");
 $("branch").value = store.get("branch") || "main";
 $("tok").value = store.get("tok");
 if (!$("tok").value) $("setup").open = true;
@@ -238,7 +239,7 @@ function postText(){
     "",
     "ဘတ် ↔ ကျပ် ဘယ်လောက်ရမလဲ သိချင်ရင် အောက်က link မှာ ကိုယ်တိုင် တွက်ကြည့်လို့ရပါတယ်။",
     "",
-    "https://mintintlu-luton.github.io/13exchange"
+    "https://13exchanges.com"
   ].join("\n");
 }
 const shSay = t => { $("shMsg").textContent = t; $("shMsg").className = "msg good"; };
