@@ -1,32 +1,32 @@
 {
-  "updated": "2026-12-16 12:41",
+  "updated": "2026-12-16 16:38",
   "round": 100,
   "k2b": [
     {
       "from": 0,
-      "baht": 623
+      "baht": 622
     },
     {
       "from": 5,
-      "baht": 626
+      "baht": 625
     },
     {
       "from": 20,
-      "baht": 627
+      "baht": 626
     }
   ],
   "b2k": [
     {
       "from": 0,
-      "baht": 651
+      "baht": 650
     },
     {
       "from": 3000,
-      "baht": 648
+      "baht": 646
     },
     {
       "from": 20000,
-      "baht": 647
+      "baht": 644
     }
   ]
 }
